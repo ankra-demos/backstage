@@ -109,6 +109,13 @@ spec:
                 secretKeyRef:
                   name: backstage-db-app
                   key: password
+            - name: APP_CONFIG_backend_database_connection_database
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-db-app
+                  key: dbname
+            - name: APP_CONFIG_backend_database_pluginDivisionMode
+              value: "schema"
             - name: APP_CONFIG_app_baseUrl
               value: "https://${{ ankra.ingress_host }}"
             - name: APP_CONFIG_backend_baseUrl
