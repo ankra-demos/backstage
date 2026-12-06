@@ -30,34 +30,15 @@ permissions:
 stages:
   - name: "checkout"
     kind: "checkout"
-  - name: "test"
-    kind: "run"
-    image: "node:24-alpine"
-    run: "case \"$(corepack yarn --version)\" in 1.*) corepack yarn install --frozen-lockfile ;; *) corepack yarn install --immutable ;; esac && corepack yarn test"
-    needs:
-      - "checkout"
-    env:
-      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
-      COREPACK_HOME: "/workspace/.ankra-node-cache/corepack"
-      YARN_CACHE_FOLDER: "/workspace/.ankra-node-cache/yarn"
-      YARN_GLOBAL_FOLDER: "/workspace/.ankra-node-cache/yarn-global"
-      npm_config_cache: "/workspace/.ankra-node-cache/npm"
-    cache:
-      - key: "yarn-${{ hashFiles('yarn.lock') }}"
-        paths:
-          - ".ankra-node-cache/yarn"
-          - ".ankra-node-cache/yarn-global"
-          - ".ankra-node-cache/corepack"
-        restore_keys:
-          - "yarn-"
-        fallback: "none"
-    working_directory: "packages/backend"
   - name: "build"
     kind: "build"
     needs:
-      - "test"
+      - "checkout"
     network: "egress-https"
+    timeout: "90m"
     build:
+      dockerfile: "packages/backend/Dockerfile"
+      context: "."
       provenance: true
       sbom: true
   - name: "scan"

@@ -89,13 +89,39 @@ spec:
                   key: username
             - name: ANKRA_RELEASE
               value: "${{ ankra.image_tag }}"
+            - name: POSTGRES_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-db-app
+                  key: host
+            - name: POSTGRES_PORT
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-db-app
+                  key: port
+            - name: POSTGRES_USER
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-db-app
+                  key: username
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: backstage-db-app
+                  key: password
+            - name: APP_CONFIG_app_baseUrl
+              value: "https://${{ ankra.ingress_host }}"
+            - name: APP_CONFIG_backend_baseUrl
+              value: "https://${{ ankra.ingress_host }}"
+            - name: APP_CONFIG_backend_cors_origin
+              value: "https://${{ ankra.ingress_host }}"
           volumeMounts:
             - name: tmp
               mountPath: /tmp
           startupProbe:
             tcpSocket:
               port: http
-            failureThreshold: 30
+            failureThreshold: 90
             periodSeconds: 2
             timeoutSeconds: 3
           livenessProbe:
@@ -111,10 +137,10 @@ spec:
             timeoutSeconds: 3
           resources:
             limits:
-              memory: 512Mi
+              memory: 1536Mi
             requests:
               cpu: 100m
-              memory: 512Mi
+              memory: 1536Mi
       volumes:
         - name: tmp
           emptyDir: {}
