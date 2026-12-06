@@ -35,7 +35,6 @@ stages:
     needs:
       - "checkout"
     network: "egress-https"
-    timeout: "90m"
     build:
       dockerfile: "packages/backend/Dockerfile"
       context: "."
